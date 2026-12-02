@@ -113,7 +113,7 @@ h2{font-size:15px;font-weight:700;margin:0 0 12px}
     <div class="tools">
       <button id="add">+ בלוק חדש</button>
       <button id="undo" title="Ctrl+Z">ביטול פעולה</button>
-      <button id="pdf" hidden>הורדת PDF</button>
+      <button id="pdf">הורדת PDF</button>
     </div>
     <ul class="list" id="list"></ul>
 
@@ -429,7 +429,8 @@ async function exportPdf(){
       pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', M + (UW - w) / 2, y, w, h);
       y += h + 4;
     }
-    await dl.save({filename:'INDEX.pdf', data:pdf.output('blob')});
+    if (dl) await dl.save({filename:'INDEX.pdf', data:pdf.output('blob')});
+    else pdf.save('INDEX.pdf');
     btn.textContent = 'הורדת PDF';
   } catch (e) {
     const c = e && e.code;
@@ -452,7 +453,6 @@ status('נשמר בדפדפן הזה');
   try { art = window.claude && window.claude.use ? await window.claude.use('artifact') : null; } catch { art = null; }
   status(art ? 'שמירה משותפת לצוות' : 'נשמר בדפדפן הזה');
   try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch { dl = null; }
-  if (dl) $('#pdf').hidden = false;
 })();
 }
 </script>
