@@ -77,13 +77,28 @@ h2{font-size:15px;font-weight:700;margin:0 0 12px}
 .evt{display:block;margin:2px 4px 3px;padding:1px 6px;border-radius:5px;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;position:relative;z-index:3}
 .evt.on{box-shadow:0 0 0 2px var(--ink)}
 .lst{margin-top:30px}
-.pstage{position:absolute;left:-20000px;top:0;width:1400px;background:#fff;color:#0e0e0e;padding:0 24px}
-.pstage>div{padding:14px 0;background:#fff}
-.pstage .dow{position:static}
-.pstage .hero{padding:24px 0 8px}.pstage h1{font-size:150px}.pstage .sub{font-size:34px}
-.lg{width:100%;border-collapse:collapse;font-size:15px}
-.lg td,.lg th{text-align:start;padding:6px 8px;border-bottom:1px solid #e7e7e7;vertical-align:top}
-.lg th{font-size:13px;color:#8a8a8a;font-weight:500}
+.pp{position:absolute;left:-20000px;top:0;width:1600px;height:1131px;overflow:hidden;background:#fff;color:#0e0e0e;padding:26px 30px;font:13px/1.3 Heebo,Arial,sans-serif;display:flex;flex-direction:column;gap:14px}
+.pp .pt{display:flex;align-items:baseline;gap:16px;border-bottom:2px solid #0e0e0e;padding-bottom:8px}
+.pp .pt b{font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.pp .pt i{font-style:normal;font-weight:300;font-size:18px}
+.pp .pt span{margin-inline-start:auto;font-size:13px;color:#555}
+.pp .cols{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:30px;min-height:0}
+.pp .g{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));align-content:start}
+.pp .h{font-size:11px;color:#8a8a8a;padding:2px 4px;border-bottom:1.5px solid #0e0e0e}
+.pp .m{font-size:12px;font-weight:700;padding:3px 0 0;border-top:1px solid #e7e7e7}
+.pp .c{height:66px;border-top:1px solid #e7e7e7;border-inline-start:1px solid #e7e7e7;display:flex;flex-direction:column;overflow:hidden}
+.pp .c.we{background:#f6f6f6}.pp .c.pk{background:#fff3f5}.pp .c.out{opacity:.35}
+.pp .n{font-size:11px;padding:1px 4px;display:flex;gap:4px;white-space:nowrap;overflow:hidden}
+.pp .n em{font-style:normal;color:#e4002b;font-size:10px}
+.pp .e{font-size:10px;font-weight:700;margin:0 3px 1px;padding:0 3px;border-radius:3px;white-space:nowrap;overflow:hidden;line-height:13px}
+.pp .bs{flex:1;display:flex;flex-direction:column;gap:2px;padding-bottom:3px;min-height:0}
+.pp .bs div{flex:1;max-height:8px}
+.pp .bs .s{margin-inline-start:2px;border-start-start-radius:3px;border-end-start-radius:3px}
+.pp .bs .z{margin-inline-end:2px;border-start-end-radius:3px;border-end-end-radius:3px}
+.pp .lgd{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12px;border-top:1px solid #e7e7e7;padding-top:10px}
+.pp .lgd span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pp .lgd q{quotes:none;color:#777}
+.pp .sq{width:11px;height:11px;border-radius:3px;display:inline-block}
 .painting .day{touch-action:none;cursor:crosshair}
 .info{margin:0 0 10px;min-height:48px;font-size:15px;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
 .info .c{display:inline-flex;align-items:center;gap:6px;margin-inline-end:14px}
@@ -98,10 +113,10 @@ h2{font-size:15px;font-weight:700;margin:0 0 12px}
   <h1 lang="en" dir="ltr">IN THE MIDDLE</h1>
   <p class="sub" lang="en" dir="ltr">just in time</p>
   <div class="meta">
-    <span>הקמה <b>17–19.04</b></span>
+    <span>הקמה <b>17&lrm;–&lrm;19.04</b></span>
     <span>פתיחה <b>20.04.2027</b></span>
     <span>נעילה <b>01.05</b></span>
-    <span>פירוק <b>02–03.05</b></span>
+    <span>פירוק <b>02&lrm;–&lrm;03.05</b></span>
     <span id="cd"></span>
     <span class="st" id="st"></span>
   </div>
@@ -246,7 +261,7 @@ function undo(){ if (!hist.length) return; state = JSON.parse(hist.pop()); if (s
 function summary(b){
   if (!b.days.length) return 'עדיין אין ימים';
   const d = [...b.days].sort();
-  return fmt(d[0]) + '–' + fmt(d[d.length-1]) + ' · ' + d.length + ' ימים';
+  return fmt(d[0]) + '\u200E–\u200E' + fmt(d[d.length-1]) + ' · ' + d.length + ' ימים';
 }
 const eyeSvg = on => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>' + (on ? '<circle cx="12" cy="12" r="3"/>' : '<path d="M4 4l16 16"/>') + '</svg>';
 
@@ -392,52 +407,50 @@ const loadLibs = () => libs || (libs = Promise.all([
   loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
   loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
 ]));
-function legendHtml(){
+function printHtml(){
   const n = new Date(), stamp = `${String(n.getDate()).padStart(2,'0')}.${String(n.getMonth()+1).padStart(2,'0')}.${n.getFullYear()}`;
-  const rows = state.blocks.filter(b => !b.hidden).map(b => `<tr><td><span class="dot" style="display:inline-block;background:${esc(b.color)}"></span></td><td><b>${esc(b.name)}</b></td><td>${esc(summary(b))}</td><td>${esc(b.owner || '')}</td><td>${esc(b.note || '')}</td></tr>`).join('');
-  const evs = evSorted().map(e => `<tr><td><span class="dot" style="display:inline-block;background:${esc(state.evColor)};transform:rotate(45deg);width:11px;height:11px"></span></td><td><b>${esc(e.name)}</b></td><td>${esc(fmt(e.date))}${e.time ? ' · ' + esc(e.time) : ''}</td><td>${esc(e.owner || '')}</td><td>${esc(e.note || '')}</td></tr>`).join('');
-  return `<h2 style="font-size:22px;margin:0 0 10px">בלוקים בתהליך <span style="font-weight:300;font-size:15px;color:#8a8a8a">· גרסה מ־${stamp}</span></h2>
-    <table class="lg"><tr><th></th><th>בלוק</th><th>תאריכים</th><th>אחראית</th><th>הערות</th></tr>${rows}</table>
-    ${evs ? `<h2 style="font-size:22px;margin:22px 0 10px">אירועים מיוחדים</h2><table class="lg"><tr><th></th><th>אירוע</th><th>מתי</th><th>אחראית</th><th>הערות</th></tr>${evs}</table>` : ''}`;
+  const sets = new Map(state.blocks.map(b => [b.id, new Set(b.days)]));
+  const vis = state.blocks.filter(b => !b.hidden);
+  const MS = ['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
+  const weeks = []; for (let w = T(START); w <= T(END); w += 7*DAY) weeks.push(w);
+  const half = Math.ceil(weeks.length / 2);
+  const col = ws => '<div class="g"><div class="h"></div>' + ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'].map(d => `<div class="h">${d}</div>`).join('') + ws.map(w => {
+    const days = Array.from({length:7}, (_,i) => S(w + i*DAY));
+    const one = days.find(d => d.endsWith('-01')) || (w === ws[0] ? days[0] : null);
+    const lanes = vis.filter(b => days.some(d => sets.get(b.id).has(d)));
+    return `<div class="m">${one ? MS[+one.slice(5,7)-1] + (one.slice(5,7) === '01' || w === T(START) ? ' ' + one.slice(0,4) : '') : ''}</div>` + days.map((d,i) => {
+      const cls = ['c']; if (i >= 5) cls.push('we'); if (d < FIRST || d > LAST) cls.push('out'); if (HOL[d] && /פסח/.test(HOL[d])) cls.push('pk');
+      const prev = S(T(d) - DAY), next = S(T(d) + DAY), nn = +d.slice(8);
+      const evs = evSorted().filter(e => e.date === d).map(e => `<div class="e" style="background:${esc(state.evColor)};color:${txt(state.evColor)}">◆ ${esc(e.name)}${e.time ? ' ' + esc(e.time) : ''}</div>`).join('');
+      const bars = lanes.map(b => { const st = sets.get(b.id); if (!st.has(d)) return '<div></div>'; return `<div class="${!st.has(prev)?'s ':''}${!st.has(next)?'z':''}" style="background:${esc(b.color)}"></div>`; }).join('');
+      return `<div class="${cls.join(' ')}"><div class="n"><span>${nn === 1 ? nn + '.' + +d.slice(5,7) : nn}</span>${HOL[d] ? `<em>${HOL[d]}</em>` : ''}</div>${evs}<div class="bs">${bars}</div></div>`;
+    }).join('');
+  }).join('') + '</div>';
+  const lg = vis.map(b => `<span><i class="sq" style="background:${esc(b.color)}"></i><b>${esc(b.name)}</b><q>${esc(summary(b).split(' · ')[0])}${b.owner ? ' · ' + esc(b.owner) : ''}</q></span>`).join('') +
+    evSorted().map(e => `<span><i class="sq" style="background:${esc(state.evColor)};transform:rotate(45deg) scale(.85)"></i><b>${esc(e.name)}</b><q>${esc(fmt(e.date))}${e.time ? ' ' + esc(e.time) : ''}${e.owner ? ' · ' + esc(e.owner) : ''}</q></span>`).join('');
+  return `<div class="pt"><b lang="en" dir="ltr">IN THE MIDDLE</b><i lang="en" dir="ltr">just in time</i><span>הקמה 17&lrm;–&lrm;19.04 · פתיחה 20.04.2027 · נעילה 01.05 · פירוק 02&lrm;–&lrm;03.05 · גרסה מ־${stamp}</span></div>
+    <div class="cols">${col(weeks.slice(0, half))}${col(weeks.slice(half))}</div><div class="lgd">${lg}</div>`;
 }
 async function exportPdf(){
-  const btn = $('#pdf'), root = document.documentElement, prev = root.getAttribute('data-theme');
+  const btn = $('#pdf');
   btn.disabled = true; btn.textContent = 'מכין PDF…';
   const stage = document.createElement('div');
   try {
     await loadLibs();
-    root.setAttribute('data-theme', 'light');
-    stage.className = 'pstage'; stage.dir = 'rtl';
-    const hero = $('.hero').cloneNode(true); hero.querySelector('#st')?.remove(); hero.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
-    const parts = [hero];
-    const lg = document.createElement('div'); lg.innerHTML = legendHtml(); parts.push(lg);
-    const dow = $('#cal .dow');
-    $('#cal').querySelectorAll('.mc').forEach(mc => { const p = document.createElement('div'); p.append(dow.cloneNode(true), mc.cloneNode(true)); p.querySelectorAll('.pv,.on').forEach(x => x.classList.remove('pv','on')); parts.push(p); });
-    parts.forEach(p => stage.appendChild(p));
+    stage.className = 'pp'; stage.dir = 'rtl'; stage.innerHTML = printHtml();
     document.body.appendChild(stage);
     try { await document.fonts.ready; } catch {}
+    const c = await window.html2canvas(stage, {scale:2, backgroundColor:'#ffffff', logging:false, width:1600, height:1131});
     const pdf = new window.jspdf.jsPDF({orientation:'landscape', unit:'mm', format:'a4'});
     pdf.setProperties({title:'INDEX'});
-    const PW = 297, PH = 210, M = 10, UW = PW - 2*M, UH = PH - 2*M;
-    let y = M;
-    for (let i = 0; i < parts.length; i++) {
-      btn.textContent = `מכין PDF… ${i+1}/${parts.length}`;
-      const c = await window.html2canvas(parts[i], {scale:2, backgroundColor:'#ffffff', logging:false});
-      let w = UW, h = c.height * UW / c.width;
-      if (h > UH) { w = w * UH / h; h = UH; }
-      if (y > M && y + h > PH - M) { pdf.addPage(); y = M; }
-      pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', M + (UW - w) / 2, y, w, h);
-      y += h + 4;
-    }
+    pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 297, 210);
     if (dl) await dl.save({filename:'INDEX.pdf', data:pdf.output('blob')});
     else pdf.save('INDEX.pdf');
     btn.textContent = 'הורדת PDF';
   } catch (e) {
-    const c = e && e.code;
-    btn.textContent = c === 'declined' ? 'הורדת PDF' : 'יצירת ה־PDF נכשלה, לנסות שוב';
+    btn.textContent = (e && e.code) === 'declined' ? 'הורדת PDF' : 'יצירת ה־PDF נכשלה, לנסות שוב';
   } finally {
     stage.remove();
-    if (prev == null) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', prev);
     btn.disabled = false;
   }
 }
