@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IN THE MIDDLE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap">
+<script id="state" type="application/json">null</script>
+<style>
+/* VOICE: quiet, exact, a curator's working wall
+   IDEA: a wall planner in a studio — weeks as rows, phases as taped colour strips
+   PICTURE: the calendar itself, colour strips running across the weeks
+   COLOUR and TYPE: white / near-black, colour only in the blocks; Heebo, one huge Latin title
+   LAYOUT: giant title, thin meta line, block list beside a continuous week calendar */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0e0e0e,#f1f1f1);--mute:light-dark(#8a8a8a,#8c8c8c);--line:light-dark(#e7e7e7,#252525);--soft:light-dark(#f6f6f6,#161616);--acc:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,"Assistant",Arial,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:40px}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.hero{padding-bottom:20px}
+h1{font-weight:900;font-size:clamp(54px,13.5vw,210px);line-height:.86;letter-spacing:-.045em;margin:0;text-align:right}
+.sub{font-weight:300;font-size:clamp(22px,3vw,40px);margin:.25em 0 0;text-align:right;letter-spacing:-.01em}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:28px;padding-top:14px;border-top:2px solid var(--ink);font-size:15px}
+.meta b{font-weight:700}
+.meta .st{margin-inline-start:auto;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:40px;padding-top:12px;align-items:start}
+h2{font-size:15px;font-weight:700;margin:0 0 12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.row{flex:1;display:flex;align-items:center;gap:10px;border:0;border-radius:0;padding:9px 4px;text-align:start;min-height:48px}
+.row.on{background:var(--soft)}
+.dot{width:14px;height:14px;border-radius:4px;flex:none}
+.row .nm{flex:1;line-height:1.25}
+.row small{display:block;color:var(--mute);font-size:13px}
+.eye{border:0;padding:6px;min-height:40px;width:40px;color:var(--mute)}
+.hid .row{opacity:.4}
+.ed{margin-top:22px;padding:18px;background:var(--soft);border-radius:14px;display:grid;gap:14px}
+.ed[hidden]{display:none}
+.ed label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.ed input,.ed textarea{font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;width:100%}
+.ed textarea{min-height:64px;resize:vertical}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{width:28px;height:28px;min-height:0;padding:0;border-radius:6px;border:2px solid transparent}
+.sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
+.two{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;width:max-content}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.ed .del{color:var(--acc)}
+.cal{position:relative;user-select:none}
+.dow,.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow{position:sticky;top:0;z-index:5;background:var(--bg);font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink)}
+.dow span{padding:8px 6px}
+.mon{font-weight:700;font-size:20px;padding:26px 0 6px;letter-spacing:-.01em}
+.day{border-inline-start:1px solid var(--line);border-bottom:1px solid var(--line);min-height:72px;padding-bottom:6px;position:relative}
+.wk .day:first-child{border-inline-start:0}
+.day.we{background:var(--soft)}
+.day.out{opacity:.35}
+.day.pv{box-shadow:inset 0 0 0 2px var(--ink)}
+.day.pk{background:light-dark(#fff3f5,#2a0d12)}
+.n{display:inline-block;font-size:13px;padding:4px 6px 2px;font-variant-numeric:tabular-nums}
+.today .n{background:var(--acc);color:#fff;border-radius:999px;padding:2px 7px;margin:3px 3px 0}
+.hol{font-size:12px;color:var(--acc);padding-inline:6px;white-space:nowrap}
+.bars{display:grid;gap:3px;margin-top:2px}
+.bar,.gap{height:17px}
+.bar{position:relative}
+.bar.s{border-start-start-radius:5px;border-end-start-radius:5px;margin-inline-start:3px}
+.bar.e{border-start-end-radius:5px;border-end-end-radius:5px;margin-inline-end:3px}
+.bar i{position:absolute;inset-inline-start:6px;top:0;z-index:2;font-style:normal;font-size:12px;line-height:17px;font-weight:500;white-space:nowrap;pointer-events:none}
+.evt{display:block;margin:2px 4px 3px;padding:1px 6px;border-radius:5px;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;position:relative;z-index:3}
+.evt.on{box-shadow:0 0 0 2px var(--ink)}
+.lst{margin-top:30px}
+.painting .day{touch-action:none;cursor:crosshair}
+.info{margin:0 0 10px;min-height:48px;font-size:15px;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
+.info .c{display:inline-flex;align-items:center;gap:6px;margin-inline-end:14px}
+.foot{color:var(--mute);font-size:13px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.evt{font-size:0;height:8px;padding:0;margin:2px 3px}.bar,.gap{height:8px}.bar i{display:none}.day{min-height:54px}.hol{display:block;font-size:11px;white-space:normal;line-height:1.2}.mon{font-size:18px}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:background-color .2s}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <h1 lang="en" dir="ltr">IN THE MIDDLE</h1>
+  <p class="sub" lang="en" dir="ltr">just in time</p>
+  <div class="meta">
+    <span>הקמה <b>17–19.04</b></span>
+    <span>פתיחה <b>20.04.2027</b></span>
+    <span>נעילה <b>01.05</b></span>
+    <span>פירוק <b>02–03.05</b></span>
+    <span id="cd"></span>
+    <span class="st" id="st"></span>
+  </div>
+</header>
+
+<main class="band wrap">
+  <aside>
+    <h2>בלוקים בתהליך</h2>
+    <div class="tools">
+      <button id="add">+ בלוק חדש</button>
+      <button id="undo" title="Ctrl+Z">ביטול פעולה</button>
+    </div>
+    <ul class="list" id="list"></ul>
+
+    <section class="ed" id="ed" hidden>
+      <label>שם הבלוק<input id="fName" autocomplete="off"></label>
+      <label>אחראית<input id="fOwner" autocomplete="off" placeholder="מי מובילה את השלב"></label>
+      <div><div class="hint" style="margin-bottom:6px">צבע</div><div class="sw" id="sw"></div></div>
+      <div class="seg" role="group" aria-label="מצב">
+        <button id="mPaint" aria-pressed="true">צביעה</button>
+        <button id="mErase" aria-pressed="false">מחיקה</button>
+      </div>
+      <p class="hint" id="hint"></p>
+      <div class="two">
+        <label>מתאריך<input type="date" id="fFrom"></label>
+        <label>עד תאריך<input type="date" id="fTo"></label>
+        <button id="apply">החלה</button>
+      </div>
+      <label>הערות<textarea id="fNote"></textarea></label>
+      <div class="tools" style="margin:0">
+        <button id="clear">ניקוי כל הימים</button>
+        <button id="done">סיום עריכה</button>
+        <button id="del" class="del">מחיקת בלוק</button>
+      </div>
+    </section>
+    <h2 class="lst">אירועים מיוחדים</h2>
+    <div class="tools"><button id="addEv">+ אירוע</button></div>
+    <ul class="list" id="evList"></ul>
+    <section class="ed" id="ev" hidden>
+      <label>שם האירוע<input id="eName" autocomplete="off"></label>
+      <div class="two">
+        <label>תאריך<input type="date" id="eDate"></label>
+        <label>שעה<input type="time" id="eTime"></label>
+        <span></span>
+      </div>
+      <label>אחראית<input id="eOwner" autocomplete="off"></label>
+      <label>הערות<textarea id="eNote"></textarea></label>
+      <div><div class="hint" style="margin-bottom:6px">צבע לכל האירועים המיוחדים</div><div class="sw" id="eSw"></div></div>
+      <div class="tools" style="margin:0">
+        <button id="eDone">סיום עריכה</button>
+        <button id="eDel" class="del">מחיקת אירוע</button>
+      </div>
+    </section>
+    <p class="foot" style="margin-top:22px">חגים מסומנים באדום בלוח. פסח 2027 נופל בתוך תקופת התערוכה (ערב החג ב־21.04).</p>
+  </aside>
+
+  <section>
+    <div class="info" id="info">בוחרים בלוק ברשימה, ואז גוררים על ימים בלוח כדי לצבוע אותם. לחיצה על יום בלי בלוק נבחר מציגה מה קורה בו.</div>
+    <div class="cal" id="cal"></div>
+  </section>
+</main>
+
+<script>
+{
+const clone = document.documentElement.cloneNode(true);
+clone.removeAttribute('data-theme');
+const SRC = '<!DOCTYPE html>\n' + clone.outerHTML;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY = 864e5;
+const T = s => { const [y,m,d] = s.split('-').map(Number); return Date.UTC(y, m-1, d); };
+const S = t => new Date(t).toISOString().slice(0,10);
+const range = (a,b) => { let x = T(a), y = T(b); if (x > y) [x,y] = [y,x]; const r = []; for (let t = x; t <= y; t += DAY) r.push(S(t)); return r; };
+const fmt = s => { const [y,m,d] = s.split('-'); return d + '.' + m; };
+const MON = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const DOW = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const PAL = ['#0e0e0e','#8a8f98','#e4002b','#ff7a1a','#f2c200','#3aa66a','#b8e0c8','#0f8b8d','#9fd3e6','#2f6fdf','#7b5cd6','#c9b8ff','#d6127e','#ffb3c7','#b07a4a'];
+const HOL = {'2027-01-23':'ט״ו בשבט','2027-03-23':'פורים','2027-04-21':'ערב פסח','2027-04-22':'פסח','2027-04-23':'חוה״מ פסח','2027-04-24':'חוה״מ פסח','2027-04-25':'חוה״מ פסח','2027-04-26':'חוה״מ פסח','2027-04-27':'חוה״מ פסח','2027-04-28':'שביעי של פסח','2027-05-04':'יום השואה','2027-05-11':'יום הזיכרון','2027-05-12':'יום העצמאות'};
+const START = '2026-11-29', END = '2027-05-22', FIRST = '2026-12-01', LAST = '2027-05-16';
+
+const SEED = [
+  ['חשיבה על הנושא המרכזי','#7b5cd6','2026-12-06','2027-01-02','קונספט, מחקר, שיחות, שם לתערוכה'],
+  ['טקסט אוצרותי וקול קורא','#c9b8ff','2026-12-27','2027-01-16','ניסוח הנושא, תנאי הגשה, הפצה'],
+  ['הרכבת צוותים','#2f6fdf','2027-01-03','2027-01-23','הפקה, עיצוב, תקשורת, הקמה'],
+  ['גיוס תרומות ומימון','#3aa66a','2027-01-10','2027-04-10','קרנות, ספונסרים, מימון המונים'],
+  ['הגשת פרויקטים','#ff7a1a','2027-01-17','2027-02-20','לסדר לפי התאריכים המתאימים'],
+  ['בחירת עבודות ומשוב לאמנים','#f2c200','2027-02-21','2027-03-06',''],
+  ['תכנון חלל ותלייה','#0f8b8d','2027-03-07','2027-03-27','תוכנית קומה, תאורה, מסלול צפייה'],
+  ['שפה גרפית, הזמנה ושילוט','#ffb3c7','2027-03-07','2027-04-03','לוגו, פוסטר, טקסטים לקיר, מדבקות'],
+  ['הפקה ולוגיסטיקה','#b07a4a','2027-03-21','2027-04-16','הובלות, ציוד, ביטוח, תקציב'],
+  ['יחסי ציבור ורשתות','#d6127e','2027-03-28','2027-04-30',''],
+  ['תוכנית אירועים בתערוכה','#9fd3e6','2027-04-04','2027-04-16','סיורים, שיחות גלריה, הופעות'],
+  ['הקמה','#0e0e0e','2027-04-17','2027-04-19',''],
+  ['תערוכה','#e4002b','2027-04-20','2027-05-01','פתיחה ב־20.04'],
+  ['פירוק','#8a8f98','2027-05-02','2027-05-03',''],
+  ['תיעוד וסיכום','#b8e0c8','2027-05-04','2027-05-14','צילום, החזרת עבודות, תודות, סיכום תקציב']
+];
+const seed = () => ({v:1, blocks: SEED.map((x,i) => ({id:'b'+i, name:x[0], color:x[1], days:range(x[2],x[3]), note:x[4], owner:'', hidden:false}))});
+
+let state = null;
+try { state = JSON.parse($('#state').textContent); } catch {}
+if (!state) { try { state = JSON.parse(localStorage.getItem('itm-state')); } catch {} }
+if (!state || !Array.isArray(state.blocks)) state = seed();
+state.blocks.forEach(b => { if (b.owner == null) b.owner = ''; });
+if (!Array.isArray(state.events)) state.events = [{id:'e0', name:'ערב פתיחה', date:'2027-04-20', time:'19:00', owner:'', note:''}];
+if (!state.evColor) state.evColor = '#ffd400';
+
+const ss = { get(k){ try { return sessionStorage.getItem(k); } catch { return null; } }, set(k,v){ try { sessionStorage.setItem(k,v); } catch {} } };
+let selEv = ss.get('itm-ev') || null, lastDay = '2027-04-20', sel = ss.get('itm-sel'), mode = ss.get('itm-mode') || 'paint', drag = null, art = null, readOnly = false, pubT = null;
+const hist = [];
+const blk = id => state.blocks.find(b => b.id === id);
+if (sel && !blk(sel)) sel = null;
+const evt = id => state.events.find(e => e.id === id);
+if (selEv && !evt(selEv)) selEv = null;
+
+const lum = h => { const n = parseInt(h.slice(1),16), r = (n>>16)/255, g = (n>>8&255)/255, b = (n&255)/255; return .299*r + .587*g + .114*b; };
+const txt = h => lum(h) > .6 ? '#111' : '#fff';
+const status = s => { $('#st').textContent = s; };
+
+function persist(){
+  try { localStorage.setItem('itm-state', JSON.stringify(state)); } catch {}
+  if (art && !readOnly) {
+    status('שומר…');
+    clearTimeout(pubT);
+    pubT = setTimeout(() => {
+      ss.set('itm-sel', sel || ''); ss.set('itm-ev', selEv || ''); ss.set('itm-mode', mode); ss.set('itm-y', String(scrollY));
+      const json = JSON.stringify(state).replace(/</g, '\\u003c');
+      const doc = SRC.replace(/(<script id="state" type="application\/json">)[\s\S]*?(<\/script>)/, (m,a,b) => a + json + b);
+      art.publish(doc).then(() => status('נשמר לכל הצוות')).catch(e => {
+        const c = String((e && (e.code || e.message)) || e);
+        if (/not_writer|not_granted/.test(c)) { readOnly = true; status('צפייה בלבד — אין הרשאת עריכה'); }
+        else if (/conflict/.test(c)) status('מישהו אחר עדכן — הלוח נטען מחדש');
+        else status('השמירה נכשלה, נשמר בדפדפן הזה');
+      });
+    }, 1500);
+  } else status(readOnly ? 'צפייה בלבד' : 'נשמר בדפדפן הזה');
+}
+function change(fn){ hist.push(JSON.stringify(state)); if (hist.length > 80) hist.shift(); fn(); persist(); render(); }
+function undo(){ if (!hist.length) return; state = JSON.parse(hist.pop()); if (sel && !blk(sel)) sel = null; if (selEv && !evt(selEv)) selEv = null; persist(); render(); }
+
+function summary(b){
+  if (!b.days.length) return 'עדיין אין ימים';
+  const d = [...b.days].sort();
+  return fmt(d[0]) + '–' + fmt(d[d.length-1]) + ' · ' + d.length + ' ימים';
+}
+const eyeSvg = on => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>' + (on ? '<circle cx="12" cy="12" r="3"/>' : '<path d="M4 4l16 16"/>') + '</svg>';
+
+function renderList(){
+  $('#list').innerHTML = state.blocks.map(b => `<li class="${b.hidden?'hid':''}">
+    <button class="row ${b.id===sel?'on':''}" data-sel="${esc(b.id)}"><span class="dot" style="background:${esc(b.color)}"></span><span class="nm">${esc(b.name)}<small>${esc(summary(b))}${b.owner ? ' · ' + esc(b.owner) : ''}</small></span></button>
+    <button class="eye" data-eye="${esc(b.id)}" aria-label="${b.hidden?'הצגה':'הסתרה'}">${eyeSvg(!b.hidden)}</button></li>`).join('');
+}
+function renderEd(){
+  const b = sel && blk(sel), ed = $('#ed');
+  ed.hidden = !b;
+  $('#cal').classList.toggle('painting', !!b);
+  if (!b) return;
+  if (document.activeElement !== $('#fName')) $('#fName').value = b.name;
+  if (document.activeElement !== $('#fOwner')) $('#fOwner').value = b.owner || '';
+  if (document.activeElement !== $('#fNote')) $('#fNote').value = b.note || '';
+  const d = [...b.days].sort();
+  $('#fFrom').value = d[0] || ''; $('#fTo').value = d[d.length-1] || '';
+  $('#sw').innerHTML = PAL.map(c => `<button data-c="${c}" style="background:${c}" aria-label="צבע ${c}" aria-pressed="${c===b.color}"></button>`).join('');
+  $('#mPaint').setAttribute('aria-pressed', mode === 'paint');
+  $('#mErase').setAttribute('aria-pressed', mode === 'erase');
+  $('#hint').textContent = mode === 'paint' ? `גוררים על ימים בלוח כדי להוסיף אותם ל״${b.name}״.` : `גוררים על ימים בלוח כדי להסיר אותם מ״${b.name}״.`;
+}
+const evSorted = () => [...state.events].sort((a,b) => (a.date + (a.time||'')).localeCompare(b.date + (b.time||'')));
+function renderEvList(){
+  $('#evList').innerHTML = evSorted().map(e => `<li><button class="row ${e.id===selEv?'on':''}" data-ev="${esc(e.id)}"><span class="dot" style="background:${esc(state.evColor)};transform:rotate(45deg);width:11px;height:11px;border-radius:2px"></span><span class="nm">${esc(e.name)}<small>${esc(fmt(e.date))}${e.time ? ' · ' + esc(e.time) : ''}${e.owner ? ' · ' + esc(e.owner) : ''}</small></span></button></li>`).join('') || '<li class="foot" style="padding:10px 4px">אין עדיין אירועים</li>';
+}
+function renderEv(){
+  const e = selEv && evt(selEv);
+  $('#ev').hidden = !e;
+  if (!e) return;
+  const set = (id,v) => { if (document.activeElement !== $(id)) $(id).value = v || ''; };
+  set('#eName', e.name); set('#eDate', e.date); set('#eTime', e.time); set('#eOwner', e.owner); set('#eNote', e.note);
+  $('#eSw').innerHTML = PAL.concat(['#ffd400']).filter((c,i,a) => a.indexOf(c) === i).map(c => `<button data-c="${c}" style="background:${c}" aria-label="צבע ${c}" aria-pressed="${c===state.evColor}"></button>`).join('');
+}
+function renderCal(){
+  const sets = new Map(state.blocks.map(b => [b.id, new Set(b.days)]));
+  const vis = state.blocks.filter(b => !b.hidden);
+  const today = (() => { const n = new Date(); return S(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); })();
+  let h = '<div class="dow">' + DOW.map(d => `<span>${d}</span>`).join('') + '</div>';
+  for (let w = T(START); w <= T(END); w += 7*DAY) {
+    const days = Array.from({length:7}, (_,i) => S(w + i*DAY));
+    const one = days.find(d => d.endsWith('-01') && d >= FIRST);
+    if (one || w === T(START)) { const [y,m] = (one || FIRST).split('-'); h += `<div class="mon">${MON[+m-1]} ${y}</div>`; }
+    const lanes = vis.filter(b => days.some(d => sets.get(b.id).has(d)));
+    h += '<div class="wk">' + days.map((d,i) => {
+      const cls = ['day']; if (i >= 5) cls.push('we'); if (d < FIRST || d > LAST) cls.push('out'); if (d === today) cls.push('today'); if (HOL[d] && /פסח/.test(HOL[d])) cls.push('pk');
+      const prev = S(T(d) - DAY), next = S(T(d) + DAY);
+      const bars = lanes.map(b => {
+        const st = sets.get(b.id);
+        if (!st.has(d)) return '<div class="gap"></div>';
+        const s = !st.has(prev), e = !st.has(next);
+        return `<div class="bar${s?' s':''}${e?' e':''}" style="background:${esc(b.color)}">${(s || i === 0) ? `<i style="color:${txt(b.color)}">${esc(b.name)}</i>` : ''}</div>`;
+      }).join('');
+      const evs = evSorted().filter(e => e.date === d).map(e => `<span class="evt${e.id===selEv?' on':''}" data-ev="${esc(e.id)}" style="background:${esc(state.evColor)};color:${txt(state.evColor)}" title="${esc(e.name)}">◆ ${esc(e.name)}${e.time ? ' ' + esc(e.time) : ''}</span>`).join('');
+      const n = +d.slice(8);
+      return `<div class="${cls.join(' ')}" data-d="${d}"><span class="n">${n === 1 ? n + '.' + +d.slice(5,7) : n}</span>${HOL[d] ? `<span class="hol">${HOL[d]}</span>` : ''}${evs}<div class="bars">${bars}</div></div>`;
+    }).join('') + '</div>';
+  }
+  $('#cal').innerHTML = h;
+}
+function render(){ renderList(); renderEd(); renderEvList(); renderEv(); renderCal(); }
+
+function showInfo(d){
+  const t = new Date(T(d));
+  lastDay = d;
+  const on = state.blocks.filter(b => b.days.includes(d));
+  const evs = evSorted().filter(e => e.date === d);
+  $('#info').innerHTML = `<b>יום ${DOW[t.getUTCDay()]}, ${fmt(d)}.${d.slice(0,4)}</b>${HOL[d] ? ' · <span style="color:var(--acc)">' + HOL[d] + '</span>' : ''}<br>` +
+    evs.map(e => `<span class="c"><b>◆ ${esc(e.name)}</b>${e.time ? ' ' + esc(e.time) : ''}${e.owner ? ' · ' + esc(e.owner) : ''}</span>`).join('') +
+    (on.length ? on.map(b => `<span class="c"><span class="dot" style="background:${esc(b.color)}"></span>${esc(b.name)}${b.owner ? ' · ' + esc(b.owner) : ''}</span>`).join('') : '<span class="foot">אין בלוקים ביום הזה</span>');
+}
+
+$('#list').addEventListener('click', e => {
+  const s = e.target.closest('[data-sel]'), v = e.target.closest('[data-eye]');
+  if (s) { sel = s.dataset.sel === sel ? null : s.dataset.sel; selEv = null; ss.set('itm-sel', sel || ''); render(); }
+  if (v) change(() => { const b = blk(v.dataset.eye); b.hidden = !b.hidden; });
+});
+$('#add').onclick = () => change(() => {
+  const id = 'b' + Date.now().toString(36);
+  state.blocks.push({id, name:'בלוק חדש', color:PAL[(state.blocks.length*4) % PAL.length], days:[], note:'', hidden:false});
+  sel = id; selEv = null; mode = 'paint';
+  setTimeout(() => { $('#fName').focus(); $('#fName').select(); }, 0);
+});
+$('#undo').onclick = undo;
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
+$('#fName').addEventListener('change', e => change(() => { blk(sel).name = e.target.value.trim() || 'ללא שם'; }));
+$('#fOwner').addEventListener('change', e => change(() => { blk(sel).owner = e.target.value.trim(); }));
+$('#fNote').addEventListener('change', e => change(() => { blk(sel).note = e.target.value; }));
+$('#sw').addEventListener('click', e => { const c = e.target.closest('[data-c]'); if (c) change(() => { blk(sel).color = c.dataset.c; }); });
+$('#mPaint').onclick = () => { mode = 'paint'; ss.set('itm-mode', mode); renderEd(); };
+$('#mErase').onclick = () => { mode = 'erase'; ss.set('itm-mode', mode); renderEd(); };
+$('#apply').onclick = () => { const a = $('#fFrom').value, b = $('#fTo').value; if (a && b) change(() => { blk(sel).days = range(a,b); }); };
+$('#clear').onclick = () => change(() => { blk(sel).days = []; });
+$('#done').onclick = () => { sel = null; ss.set('itm-sel',''); renderList(); renderEd(); };
+$('#del').onclick = () => change(() => { state.blocks = state.blocks.filter(b => b.id !== sel); sel = null; });
+
+const pickEv = id => { selEv = selEv === id ? null : id; sel = null; ss.set('itm-sel',''); render(); if (selEv) $('#ev').scrollIntoView({block:'nearest'}); };
+$('#evList').addEventListener('click', e => { const b = e.target.closest('[data-ev]'); if (b) pickEv(b.dataset.ev); });
+$('#addEv').onclick = () => change(() => {
+  const id = 'e' + Date.now().toString(36);
+  state.events.push({id, name:'אירוע חדש', date:lastDay, time:'', owner:'', note:''});
+  selEv = id; sel = null;
+  setTimeout(() => { $('#eName').focus(); $('#eName').select(); }, 0);
+});
+const evField = (id,k) => $(id).addEventListener('change', e => change(() => { const v = e.target.value; if (k === 'date' && !v) return; evt(selEv)[k] = k === 'name' ? (v.trim() || 'ללא שם') : v; }));
+evField('#eName','name'); evField('#eDate','date'); evField('#eTime','time'); evField('#eOwner','owner'); evField('#eNote','note');
+$('#eSw').addEventListener('click', e => { const c = e.target.closest('[data-c]'); if (c) change(() => { state.evColor = c.dataset.c; }); });
+$('#eDone').onclick = () => { selEv = null; render(); };
+$('#eDel').onclick = () => change(() => { state.events = state.events.filter(e => e.id !== selEv); selEv = null; });
+
+const cal = $('#cal');
+function preview(){
+  cal.querySelectorAll('.pv').forEach(c => c.classList.remove('pv'));
+  if (!drag) return;
+  const r = new Set(range(drag.a, drag.b));
+  cal.querySelectorAll('.day').forEach(c => { if (r.has(c.dataset.d)) c.classList.add('pv'); });
+}
+cal.addEventListener('pointerdown', e => {
+  const ev = e.target.closest('.evt');
+  if (ev && !sel) { pickEv(ev.dataset.ev); showInfo(ev.closest('.day').dataset.d); return; }
+  const c = e.target.closest('.day'); if (!c) return;
+  if (!sel) { showInfo(c.dataset.d); return; }
+  if (readOnly) return;
+  e.preventDefault();
+  drag = {a:c.dataset.d, b:c.dataset.d}; preview();
+});
+window.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest('.day');
+  if (c && c.dataset.d !== drag.b) { drag.b = c.dataset.d; preview(); }
+});
+window.addEventListener('pointerup', () => {
+  if (!drag) return;
+  const r = range(drag.a, drag.b), d0 = drag.a; drag = null;
+  change(() => { const b = blk(sel), st = new Set(b.days); r.forEach(d => mode === 'paint' ? st.add(d) : st.delete(d)); b.days = [...st].sort(); });
+  showInfo(d0);
+});
+
+const left = Math.ceil((T('2027-04-20') - Date.now()) / DAY);
+$('#cd').innerHTML = left > 0 ? `עוד <b>${left}</b> ימים לפתיחה` : '';
+render();
+const y = +ss.get('itm-y'); if (y) { scrollTo(0, y); ss.set('itm-y', ''); }
+status('נשמר בדפדפן הזה');
+
+(async () => {
+  try { art = window.claude && window.claude.use ? await window.claude.use('artifact') : null; } catch { art = null; }
+  status(art ? 'שמירה משותפת לצוות' : 'נשמר בדפדפן הזה');
+})();
+}
+</script>
+</body>
+</html>
