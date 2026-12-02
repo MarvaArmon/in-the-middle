@@ -77,6 +77,13 @@ h2{font-size:15px;font-weight:700;margin:0 0 12px}
 .evt{display:block;margin:2px 4px 3px;padding:1px 6px;border-radius:5px;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;position:relative;z-index:3}
 .evt.on{box-shadow:0 0 0 2px var(--ink)}
 .lst{margin-top:30px}
+.pstage{position:absolute;left:-20000px;top:0;width:1400px;background:#fff;color:#0e0e0e;padding:0 24px}
+.pstage>div{padding:14px 0;background:#fff}
+.pstage .dow{position:static}
+.pstage .hero{padding:24px 0 8px}.pstage h1{font-size:150px}.pstage .sub{font-size:34px}
+.lg{width:100%;border-collapse:collapse;font-size:15px}
+.lg td,.lg th{text-align:start;padding:6px 8px;border-bottom:1px solid #e7e7e7;vertical-align:top}
+.lg th{font-size:13px;color:#8a8a8a;font-weight:500}
 .painting .day{touch-action:none;cursor:crosshair}
 .info{margin:0 0 10px;min-height:48px;font-size:15px;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
 .info .c{display:inline-flex;align-items:center;gap:6px;margin-inline-end:14px}
@@ -106,6 +113,7 @@ h2{font-size:15px;font-weight:700;margin:0 0 12px}
     <div class="tools">
       <button id="add">+ בלוק חדש</button>
       <button id="undo" title="Ctrl+Z">ביטול פעולה</button>
+      <button id="pdf" hidden>הורדת PDF</button>
     </div>
     <ul class="list" id="list"></ul>
 
@@ -278,11 +286,11 @@ function renderCal(){
   const sets = new Map(state.blocks.map(b => [b.id, new Set(b.days)]));
   const vis = state.blocks.filter(b => !b.hidden);
   const today = (() => { const n = new Date(); return S(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); })();
-  let h = '<div class="dow">' + DOW.map(d => `<span>${d}</span>`).join('') + '</div>';
+  let h = '<div class="dow">' + DOW.map(d => `<span>${d}</span>`).join('') + '</div>', open = false;
   for (let w = T(START); w <= T(END); w += 7*DAY) {
     const days = Array.from({length:7}, (_,i) => S(w + i*DAY));
     const one = days.find(d => d.endsWith('-01') && d >= FIRST);
-    if (one || w === T(START)) { const [y,m] = (one || FIRST).split('-'); h += `<div class="mon">${MON[+m-1]} ${y}</div>`; }
+    if (one || w === T(START)) { const [y,m] = (one || FIRST).split('-'); h += (open ? '</div>' : '') + `<div class="mc"><div class="mon">${MON[+m-1]} ${y}</div>`; open = true; }
     const lanes = vis.filter(b => days.some(d => sets.get(b.id).has(d)));
     h += '<div class="wk">' + days.map((d,i) => {
       const cls = ['day']; if (i >= 5) cls.push('we'); if (d < FIRST || d > LAST) cls.push('out'); if (d === today) cls.push('today'); if (HOL[d] && /פסח/.test(HOL[d])) cls.push('pk');
@@ -298,7 +306,7 @@ function renderCal(){
       return `<div class="${cls.join(' ')}" data-d="${d}"><span class="n">${n === 1 ? n + '.' + +d.slice(5,7) : n}</span>${HOL[d] ? `<span class="hol">${HOL[d]}</span>` : ''}${evs}<div class="bars">${bars}</div></div>`;
     }).join('') + '</div>';
   }
-  $('#cal').innerHTML = h;
+  $('#cal').innerHTML = h + (open ? '</div>' : '');
 }
 function render(){ renderList(); renderEd(); renderEvList(); renderEv(); renderCal(); }
 
@@ -378,6 +386,62 @@ window.addEventListener('pointerup', () => {
   showInfo(d0);
 });
 
+let dl = null, libs = null;
+const loadJs = src => new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
+const loadLibs = () => libs || (libs = Promise.all([
+  loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+  loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+]));
+function legendHtml(){
+  const n = new Date(), stamp = `${String(n.getDate()).padStart(2,'0')}.${String(n.getMonth()+1).padStart(2,'0')}.${n.getFullYear()}`;
+  const rows = state.blocks.filter(b => !b.hidden).map(b => `<tr><td><span class="dot" style="display:inline-block;background:${esc(b.color)}"></span></td><td><b>${esc(b.name)}</b></td><td>${esc(summary(b))}</td><td>${esc(b.owner || '')}</td><td>${esc(b.note || '')}</td></tr>`).join('');
+  const evs = evSorted().map(e => `<tr><td><span class="dot" style="display:inline-block;background:${esc(state.evColor)};transform:rotate(45deg);width:11px;height:11px"></span></td><td><b>${esc(e.name)}</b></td><td>${esc(fmt(e.date))}${e.time ? ' · ' + esc(e.time) : ''}</td><td>${esc(e.owner || '')}</td><td>${esc(e.note || '')}</td></tr>`).join('');
+  return `<h2 style="font-size:22px;margin:0 0 10px">בלוקים בתהליך <span style="font-weight:300;font-size:15px;color:#8a8a8a">· גרסה מ־${stamp}</span></h2>
+    <table class="lg"><tr><th></th><th>בלוק</th><th>תאריכים</th><th>אחראית</th><th>הערות</th></tr>${rows}</table>
+    ${evs ? `<h2 style="font-size:22px;margin:22px 0 10px">אירועים מיוחדים</h2><table class="lg"><tr><th></th><th>אירוע</th><th>מתי</th><th>אחראית</th><th>הערות</th></tr>${evs}</table>` : ''}`;
+}
+async function exportPdf(){
+  const btn = $('#pdf'), root = document.documentElement, prev = root.getAttribute('data-theme');
+  btn.disabled = true; btn.textContent = 'מכין PDF…';
+  const stage = document.createElement('div');
+  try {
+    await loadLibs();
+    root.setAttribute('data-theme', 'light');
+    stage.className = 'pstage'; stage.dir = 'rtl';
+    const hero = $('.hero').cloneNode(true); hero.querySelector('#st')?.remove(); hero.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    const parts = [hero];
+    const lg = document.createElement('div'); lg.innerHTML = legendHtml(); parts.push(lg);
+    const dow = $('#cal .dow');
+    $('#cal').querySelectorAll('.mc').forEach(mc => { const p = document.createElement('div'); p.append(dow.cloneNode(true), mc.cloneNode(true)); p.querySelectorAll('.pv,.on').forEach(x => x.classList.remove('pv','on')); parts.push(p); });
+    parts.forEach(p => stage.appendChild(p));
+    document.body.appendChild(stage);
+    try { await document.fonts.ready; } catch {}
+    const pdf = new window.jspdf.jsPDF({orientation:'landscape', unit:'mm', format:'a4'});
+    pdf.setProperties({title:'INDEX'});
+    const PW = 297, PH = 210, M = 10, UW = PW - 2*M, UH = PH - 2*M;
+    let y = M;
+    for (let i = 0; i < parts.length; i++) {
+      btn.textContent = `מכין PDF… ${i+1}/${parts.length}`;
+      const c = await window.html2canvas(parts[i], {scale:2, backgroundColor:'#ffffff', logging:false});
+      let w = UW, h = c.height * UW / c.width;
+      if (h > UH) { w = w * UH / h; h = UH; }
+      if (y > M && y + h > PH - M) { pdf.addPage(); y = M; }
+      pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', M + (UW - w) / 2, y, w, h);
+      y += h + 4;
+    }
+    await dl.save({filename:'INDEX.pdf', data:pdf.output('blob')});
+    btn.textContent = 'הורדת PDF';
+  } catch (e) {
+    const c = e && e.code;
+    btn.textContent = c === 'declined' ? 'הורדת PDF' : 'יצירת ה־PDF נכשלה, לנסות שוב';
+  } finally {
+    stage.remove();
+    if (prev == null) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', prev);
+    btn.disabled = false;
+  }
+}
+$('#pdf').onclick = exportPdf;
+
 const left = Math.ceil((T('2027-04-20') - Date.now()) / DAY);
 $('#cd').innerHTML = left > 0 ? `עוד <b>${left}</b> ימים לפתיחה` : '';
 render();
@@ -387,6 +451,8 @@ status('נשמר בדפדפן הזה');
 (async () => {
   try { art = window.claude && window.claude.use ? await window.claude.use('artifact') : null; } catch { art = null; }
   status(art ? 'שמירה משותפת לצוות' : 'נשמר בדפדפן הזה');
+  try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch { dl = null; }
+  if (dl) $('#pdf').hidden = false;
 })();
 }
 </script>
